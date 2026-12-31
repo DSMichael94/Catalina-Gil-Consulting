@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { content } from '../data';
+
+const lang = 'es' as const;
+const dict = content[lang];
+const enDict = content.en;
+---
+
+<BaseLayout
+  lang={lang}
+  page="notFound"
+  title="Página no encontrada / Page not found — Catalina Gil"
+  description={dict.meta.notFoundDescription}
+  noindex
+>
+  <section class="not-found">
+    <div class="container">
+      <p class="eyebrow" style="justify-content: center">Error 404</p>
+      <span class="not-found-code" aria-hidden="true">404</span>
+      <h1>{dict.notFound.title}</h1>
+      <p>{dict.notFound.text}</p>
+      <div class="not-found-actions">
+        <a class="btn btn-primary" href="/">
+          {dict.notFound.cta} <Icon name="arrow-right" />
+        </a>
+        <a class="btn btn-secondary" href="/en/" lang="en">
+          {enDict.notFound.cta}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

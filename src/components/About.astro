@@ -1,0 +1,71 @@
+---
+import { content } from '../data';
+import { siteConfig } from '../data/site';
+import type { Lang } from '../data/types';
+import ServiceIcon from './ServiceIcon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = content[lang];
+const a = dict.about;
+const photo = siteConfig.photo.trim();
+---
+
+<section class="section section-soft" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-media" data-reveal>
+        {
+          photo ? (
+            <img src={photo} alt={a.photoAlt} loading="lazy" decoding="async" />
+          ) : (
+            <span class="about-monogram" aria-hidden="true">
+              {dict.brand.monogram}
+            </span>
+          )
+        }
+        <div class="about-media-caption">
+          <strong>{a.education.title}</strong>
+          <span class="about-education">
+            <img
+              class="about-edu-logo"
+              src="/images/logo-pg.webp"
+              alt=""
+              width="156"
+              height="96"
+              loading="lazy"
+              decoding="async"
+            />
+            <span>{a.education.subtitle}</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="about-copy" data-reveal style="--reveal-delay: 100ms">
+        <p class="eyebrow">{a.eyebrow}</p>
+        <h2>{a.title}</h2>
+        {a.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+
+    <div class="facts-wrap" data-reveal>
+      <p class="eyebrow">{a.factsTitle}</p>
+      <div class="facts-grid">
+        {
+          a.facts.map((fact) => (
+            <article class="fact-card">
+              <span class="fact-icon">
+                <ServiceIcon kind={fact.icon} />
+              </span>
+              <h3>{fact.title}</h3>
+              <p>{fact.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

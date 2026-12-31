@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Problem from '../components/Problem.astro';
+import Services from '../components/Services.astro';
+import Process from '../components/Process.astro';
+import About from '../components/About.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { content } from '../data';
+
+const lang = 'es' as const;
+const dict = content[lang];
+---
+
+<BaseLayout
+  lang={lang}
+  page="home"
+  title={dict.meta.homeTitle}
+  description={dict.meta.homeDescription}
+>
+  <Hero lang={lang} />
+  <Problem lang={lang} />
+  <Services lang={lang} />
+  <Process lang={lang} />
+  <About lang={lang} />
+  <Faq lang={lang} />
+  <CtaBand lang={lang} />
+</BaseLayout>

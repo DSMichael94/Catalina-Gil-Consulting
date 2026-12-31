@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactPage from '../../components/ContactPage.astro';
+import { content } from '../../data';
+
+const lang = 'en' as const;
+const dict = content[lang];
+---
+
+<BaseLayout
+  lang={lang}
+  page="contact"
+  title={dict.meta.contactTitle}
+  description={dict.meta.contactDescription}
+>
+  <ContactPage lang={lang} />
+</BaseLayout>

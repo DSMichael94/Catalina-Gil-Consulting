@@ -1,0 +1,50 @@
+---
+import { content } from '../data';
+import { routes } from '../i18n/routes';
+import type { Lang } from '../data/types';
+import Icon from './Icon.astro';
+import HeroGraphic from './HeroGraphic.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const h = content[lang].hero;
+---
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow" data-reveal>{h.eyebrow}</p>
+      <h1 data-reveal style="--reveal-delay: 80ms">
+        {h.titleBefore} <em class="hero-marker">{h.titleMarker}</em>{h.titleAfter
+          ? ` ${h.titleAfter}`
+          : ''}
+      </h1>
+      <p class="lead" data-reveal style="--reveal-delay: 160ms">{h.lead}</p>
+
+      <div class="hero-actions" data-reveal style="--reveal-delay: 240ms">
+        <a class="btn btn-primary" href={routes.contact[lang]}>
+          {h.ctaPrimary} <Icon name="arrow-right" />
+        </a>
+        <a class="btn btn-secondary" href="#services">{h.ctaSecondary}</a>
+      </div>
+
+      <ul class="hero-highlights" data-reveal style="--reveal-delay: 300ms">
+        {
+          h.highlights.map((item) => (
+            <li>
+              <Icon name="check" />
+              <span>{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="hero-visual" data-reveal style="--reveal-delay: 180ms">
+      <HeroGraphic lang={lang} />
+    </div>
+  </div>
+</section>

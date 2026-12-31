@@ -1,0 +1,48 @@
+---
+import { content } from '../data';
+import { routes } from '../i18n/routes';
+import type { Lang } from '../data/types';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  doc: 'privacy' | 'terms';
+}
+
+const { lang, doc } = Astro.props;
+const dict = content[lang];
+const d = dict.legal[doc];
+---
+
+<section class="legal-page">
+  <div class="container legal-container">
+    <p class="eyebrow" data-reveal>{dict.brand.name}</p>
+    <h1 data-reveal style="--reveal-delay: 60ms">{d.title}</h1>
+    <p class="legal-updated" data-reveal style="--reveal-delay: 100ms">{d.updated}</p>
+    <p class="legal-intro" data-reveal style="--reveal-delay: 140ms">{d.intro}</p>
+
+    {
+      d.sections.map((section) => (
+        <section class="legal-section" data-reveal>
+          <h2>{section.heading}</h2>
+          {section.paragraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+          {section.bullets && (
+            <ul>
+              {section.bullets.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))
+    }
+
+    <div class="legal-back">
+      <a class="btn btn-secondary" href={routes.contact[lang]}>
+        {dict.nav.cta} <Icon name="arrow-right" />
+      </a>
+    </div>
+  </div>
+</section>

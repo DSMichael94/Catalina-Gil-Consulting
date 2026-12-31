@@ -1,0 +1,37 @@
+---
+import { content } from '../data';
+import { siteConfig } from '../data/site';
+import { routes } from '../i18n/routes';
+import type { Lang } from '../data/types';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = content[lang].cta;
+---
+
+<section class="cta-band">
+  <div class="container cta-inner">
+    <div class="cta-copy" data-reveal>
+      <p class="eyebrow eyebrow-light">{c.eyebrow}</p>
+      <h2>
+        {c.titleBefore}
+        <span class="text-marker text-marker--light">{c.titleMarker}</span>{c.titleAfter
+          ? ` ${c.titleAfter}`
+          : ''}
+      </h2>
+    </div>
+
+    <div class="cta-actions" data-reveal style="--reveal-delay: 100ms">
+      <a class="btn btn-light" href={routes.contact[lang]}>
+        {c.primary} <Icon name="arrow-right" />
+      </a>
+      <a class="btn btn-outline-light" href={`mailto:${siteConfig.email}`}>
+        <Icon name="mail" /> {c.secondary}
+      </a>
+    </div>
+  </div>
+</section>

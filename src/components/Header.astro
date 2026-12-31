@@ -1,0 +1,109 @@
+---
+import { content } from '../data';
+import { getPath, routes, type PageKey } from '../i18n/routes';
+import type { Lang } from '../data/types';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  altPath: string;
+  altLang: Lang;
+}
+
+const { lang, page, altPath } = Astro.props;
+const dict = content[lang];
+const base = routes.home[lang];
+const contactHref = routes.contact[lang];
+
+const esHref = lang === 'es' ? getPath(page, 'es') : altPath;
+const enHref = lang === 'en' ? getPath(page, 'en') : altPath;
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={base}>
+      <img
+        class="brand-mark"
+        src="/favicon.svg"
+        width="40"
+        height="40"
+        alt=""
+        decoding="async"
+      />
+      <span class="brand-text">
+        <span class="brand-name">{dict.brand.name}</span>
+        <span class="brand-role">{dict.brand.role}</span>
+      </span>
+    </a>
+
+    <nav class="desktop-nav" aria-label={dict.nav.primaryLabel}>
+      {
+        dict.nav.items.map((item) => (
+          <a href={`${base}#${item.hash}`}>{item.label}</a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label={dict.nav.langSwitchLabel}>
+        <a
+          class:list={['lang-btn', { active: lang === 'es' }]}
+          href={esHref}
+          hreflang="es"
+          lang="es"
+          aria-label={`ES — ${dict.nav.langEsLabel}`}
+          data-set-lang="es"
+        >
+          <img
+            class="lang-flag"
+            src="/images/colombia.webp"
+            alt=""
+            width="18"
+            height="12"
+            decoding="async"
+          />
+          <span>ES</span>
+        </a>
+        <a
+          class:list={['lang-btn', { active: lang === 'en' }]}
+          href={enHref}
+          hreflang="en"
+          lang="en"
+          aria-label={`EN — ${dict.nav.langEnLabel}`}
+          data-set-lang="en"
+        >
+          <img
+            class="lang-flag"
+            src="/images/us.webp"
+            alt=""
+            width="18"
+            height="12"
+            decoding="async"
+          />
+          <span>EN</span>
+        </a>
+      </div>
+
+      <a class="btn btn-primary btn-sm header-cta" href={contactHref}>
+        {dict.nav.cta}
+      </a>
+
+      <details class="mobile-menu">
+        <summary aria-label={dict.nav.openMenu}>
+          <Icon name="menu" />
+        </summary>
+        <div class="mobile-menu-panel">
+          {
+            dict.nav.items.map((item) => (
+              <a class="mobile-menu-link" href={`${base}#${item.hash}`}>
+                {item.label}
+              </a>
+            ))
+          }
+          <a class="mobile-menu-cta" href={contactHref}>{dict.nav.cta}</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

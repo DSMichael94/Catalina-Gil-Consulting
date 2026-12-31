@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LegalPage from '../../components/LegalPage.astro';
+import { content } from '../../data';
+
+const lang = 'es' as const;
+const dict = content[lang];
+---
+
+<BaseLayout
+  lang={lang}
+  page="terms"
+  title={dict.meta.termsTitle}
+  description={dict.meta.termsDescription}
+>
+  <LegalPage lang={lang} doc="terms" />
+</BaseLayout>

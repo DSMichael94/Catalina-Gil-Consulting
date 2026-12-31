@@ -1,0 +1,161 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { content } from '../data';
+import { siteConfig } from '../data/site';
+import {
+  getAltPath,
+  getPath,
+  htmlLang,
+  otherLang,
+  type PageKey,
+} from '../i18n/routes';
+import type { Lang } from '../data/types';
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { lang, page, title, description, noindex = false } = Astro.props;
+const dict = content[lang];
+const altLang = otherLang(lang);
+
+const path = getPath(page, lang);
+const altPath = getAltPath(page, lang);
+
+const canonical = new URL(path, siteConfig.url).toString();
+const esUrl = new URL(lang === 'es' ? path : altPath, siteConfig.url).toString();
+const enUrl = new URL(lang === 'en' ? path : altPath, siteConfig.url).toString();
+const ogImage = new URL('/og-default.png', siteConfig.url).toString();
+
+const analyticsToken = String(
+  import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN ?? '',
+).trim();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${siteConfig.url}/#negocio`,
+  name: dict.brand.fullTitle,
+  description: dict.meta.homeDescription,
+  url: canonical,
+  inLanguage: [htmlLang('es'), htmlLang('en')],
+  logo: new URL('/favicon.svg', siteConfig.url).toString(),
+  image: ogImage,
+  email: siteConfig.email,
+  address: {
+    '@type': 'PostalAddress',
+    addressCountry: 'CO',
+  },
+  areaServed: [{ '@type': 'Country', name: 'Colombia' }],
+  serviceType: dict.services.items.map((item) => item.title),
+  knowsAbout: dict.services.items.map((item) => item.title),
+  founder: {
+    '@type': 'Person',
+    name: dict.brand.name,
+    jobTitle: lang === 'es' ? 'Psicómetra' : 'Psychometrician',
+    knowsAbout: dict.about.facts.map((fact) => fact.title),
+    ...(siteConfig.socials.length
+      ? { sameAs: siteConfig.socials.map((social) => social.url) }
+      : {}),
+  },
+};
+
+const jsonLdString = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang={htmlLang(lang)} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={dict.brand.name} />
+    <link rel="canonical" href={canonical} />
+
+    {
+      !noindex && (
+        <>
+          <link rel="alternate" hreflang={htmlLang('es')} href={esUrl} />
+          <link rel="alternate" hreflang={htmlLang('en')} href={enUrl} />
+          <link rel="alternate" hreflang="x-default" href={esUrl} />
+        </>
+      )
+    }
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <meta name="theme-color" content="#f7f5fc" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <link
+      rel="preload"
+      href="/fonts/fraunces-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/fonts/outfit-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={dict.brand.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={dict.meta.ogLocale} />
+    <meta property="og:locale:alternate" content={dict.meta.ogLocaleAlternate} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={jsonLdString} />
+
+    {
+      analyticsToken && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={`{"token":"${analyticsToken}"}`}
+        />
+      )
+    }
+  </head>
+
+  <body>
+    <a class="skip-link" href="#contenido">{dict.nav.skipToContent}</a>
+
+    <Header lang={lang} page={page} altPath={altPath} altLang={altLang} />
+
+    <main id="contenido">
+      <slot />
+    </main>
+
+    <Footer lang={lang} />
+
+    <script>
+      import { initSite } from '../scripts/site';
+      initSite();
+    </script>
+  </body>
+</html>

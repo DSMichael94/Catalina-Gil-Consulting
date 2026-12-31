@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LegalPage from '../../components/LegalPage.astro';
+import { content } from '../../data';
+
+const lang = 'es' as const;
+const dict = content[lang];
+---
+
+<BaseLayout
+  lang={lang}
+  page="privacy"
+  title={dict.meta.privacyTitle}
+  description={dict.meta.privacyDescription}
+>
+  <LegalPage lang={lang} doc="privacy" />
+</BaseLayout>

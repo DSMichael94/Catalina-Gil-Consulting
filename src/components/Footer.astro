@@ -1,0 +1,70 @@
+---
+import { content } from '../data';
+import { siteConfig } from '../data/site';
+import { homeHash, routes } from '../i18n/routes';
+import type { Lang } from '../data/types';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = content[lang];
+const f = dict.footer;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href={routes.home[lang]}>
+          <img
+            class="brand-mark"
+            src="/favicon.svg"
+            width="40"
+            height="40"
+            alt=""
+            decoding="async"
+            loading="lazy"
+          />
+          <span class="brand-text">
+            <span class="brand-name">{dict.brand.name}</span>
+            <span class="brand-role">{dict.brand.role}</span>
+          </span>
+        </a>
+        <p class="footer-tagline">{dict.brand.footerTagline}</p>
+      </div>
+
+      <div class="footer-columns">
+        <div class="footer-col">
+          <span>{f.servicesTitle}</span>
+          {
+            dict.services.items.map((service) => (
+              <a href={`${routes.home[lang]}#${service.id}`}>{service.title}</a>
+            ))
+          }
+        </div>
+
+        <div class="footer-col">
+          <span>{f.exploreTitle}</span>
+          <a href={homeHash(lang, 'about')}>{f.aboutLink}</a>
+          <a href={homeHash(lang, 'faq')}>{f.faqLink}</a>
+          <a href={routes.contact[lang]}>{f.contactLink}</a>
+        </div>
+
+        <div class="footer-col">
+          <span>{f.contactTitle}</span>
+          <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+          <a href={routes.privacy[lang]}>{f.privacyLink}</a>
+          <a href={routes.terms[lang]}>{f.termsLink}</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {year} {dict.brand.name}. {f.rights}</span>
+      <span>{f.location}</span>
+    </div>
+  </div>
+</footer>

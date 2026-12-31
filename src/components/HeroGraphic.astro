@@ -1,0 +1,28 @@
+---
+import { content } from '../data';
+import type { Lang } from '../data/types';
+import brainSvgRaw from '../../funny_brain.svg?raw';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { ariaLabel } = content[lang].hero.visual;
+
+// Contenido interno de funny_brain.svg (animación SMIL de un cerebro con lupa).
+// Se incrusta inline para que sus animaciones se reproduzcan y escale con el hero.
+const brainInner = brainSvgRaw
+  .replace(/^[\s\S]*?<svg[^>]*>/, '')
+  .replace(/<\/svg>\s*$/, '');
+---
+
+<svg
+  class="hero-brain"
+  viewBox="0 0 500 500"
+  fill="none"
+  role="img"
+  aria-label={ariaLabel}
+  xmlns="http://www.w3.org/2000/svg"
+  set:html={brainInner}
+/>

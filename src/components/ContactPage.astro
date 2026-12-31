@@ -1,0 +1,144 @@
+---
+import { content } from '../data';
+import { siteConfig } from '../data/site';
+import type { Lang } from '../data/types';
+import Icon from './Icon.astro';
+import ContactForm from './ContactForm.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = content[lang];
+const c = dict.contactPage;
+
+const envCalendar = String(import.meta.env.PUBLIC_CALENDAR_URL ?? '').trim();
+const calendarUrl = envCalendar || siteConfig.calendarUrl.trim();
+const isExternal = Boolean(calendarUrl);
+const bookingHref = calendarUrl || `mailto:${siteConfig.email}?subject=${encodeURIComponent(c.form.mailSubject)}`;
+---
+
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow" data-reveal>{c.hero.eyebrow}</p>
+    <h1 data-reveal style="--reveal-delay: 70ms">{c.hero.title}</h1>
+    <p class="lead" data-reveal style="--reveal-delay: 130ms">{c.hero.lead}</p>
+  </div>
+</section>
+
+<section class="section contact-section">
+  <div class="container contact-grid">
+    <aside class="contact-aside" data-reveal>
+      <h2>{c.asideTitle}</h2>
+      <ol class="contact-steps">
+        {
+          c.steps.map((step) => (
+            <li>
+              <span class="process-number">{step.number}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="contact-direct">
+        <span>{c.directTitle}</span>
+        <div class="contact-channel-buttons">
+          <a class="contact-btn" href={`mailto:${siteConfig.email}`}>
+            <span class="contact-btn-icon">
+              <Icon name="mail" />
+            </span>
+            <span class="contact-btn-body">
+              <span class="contact-btn-label">{c.emailLabel}</span>
+              <strong class="contact-btn-val">{siteConfig.email}</strong>
+            </span>
+            <span class="contact-btn-arrow">
+              <Icon name="arrow-right" />
+            </span>
+          </a>
+
+          {
+            siteConfig.socials.map((social) => (
+              <a
+                class="contact-btn"
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="contact-btn-icon">
+                  <Icon name={social.icon} />
+                </span>
+                <span class="contact-btn-body">
+                  <span class="contact-btn-label">{social.label}</span>
+                  <strong class="contact-btn-val">
+                    {social.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+                  </strong>
+                </span>
+                <span class="contact-btn-arrow">
+                  <Icon name="arrow-right" />
+                </span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </aside>
+
+    <div class="contact-form-wrap">
+      <div class="contact-booking-card" data-reveal>
+        <div class="booking-badge">
+          <span class="booking-badge-dot" aria-hidden="true"></span>
+          <span>{c.booking.badge}</span>
+        </div>
+        <h2>{c.booking.title}</h2>
+        <p class="booking-lead">{c.booking.lead}</p>
+
+        <ul class="booking-points">
+          {
+            c.booking.points.map((point) => (
+              <li>
+                <span class="booking-point-icon">
+                  <Icon name="check" />
+                </span>
+                <div>
+                  <strong>{point.title}</strong>
+                  <p>{point.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="booking-action">
+          <a
+            class="btn btn-light booking-cta-btn"
+            href={bookingHref}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+          >
+            <Icon name="calendar" />
+            <span>{c.booking.cta}</span>
+            {isExternal && <Icon name="arrow-right" />}
+          </a>
+        </div>
+
+        <div class="booking-meta">
+          <p>
+            <Icon name="video" />
+            <span>{c.booking.metaPlatform}</span>
+          </p>
+          <p>
+            <Icon name="lock" />
+            <span>{c.booking.metaConfidential}</span>
+          </p>
+        </div>
+      </div>
+
+      <ContactForm lang={lang} />
+    </div>
+  </div>
+</section>

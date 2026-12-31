@@ -1,0 +1,271 @@
+---
+import { content } from '../data';
+import { siteConfig } from '../data/site';
+import { routes } from '../i18n/routes';
+import type { Lang } from '../data/types';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = content[lang];
+const f = dict.contactPage.form;
+const privacyHref = routes.privacy[lang];
+
+const serviceOptions = [
+  ...dict.services.items.map((service) => service.title),
+  f.fields.serviceOther,
+];
+
+const turnstileKey = String(
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '',
+).trim();
+
+const mailtoConfig = {
+  to: siteConfig.email,
+  subject: f.mailSubject,
+  greeting: f.mailGreeting,
+  intro: f.mailIntro,
+  fields: f.mailFields,
+};
+---
+
+<div class="contact-proposal" id="formulario" data-reveal>
+  <h2>{f.title}</h2>
+  <p class="contact-proposal-lead">{f.lead}</p>
+
+  <form
+    id="contact-form"
+    class="proposal-form"
+    data-mailto={JSON.stringify(mailtoConfig)}
+    data-msg-sending={f.sending}
+    data-msg-success={f.success}
+    data-msg-error={f.error}
+    data-msg-fallback={f.fallback}
+  >
+    <div class="form-row">
+      <label>
+        <span>{f.fields.name}</span>
+        <input
+          name="name"
+          type="text"
+          autocomplete="name"
+          placeholder={f.fields.namePlaceholder}
+          maxlength="80"
+          required
+        />
+      </label>
+      <label>
+        <span>{f.fields.email}</span>
+        <input
+          name="email"
+          type="email"
+          autocomplete="email"
+          placeholder={f.fields.emailPlaceholder}
+          maxlength="160"
+          required
+        />
+      </label>
+    </div>
+
+    <div class="form-row">
+      <label>
+        <span>{f.fields.company}</span>
+        <input
+          name="company"
+          type="text"
+          autocomplete="organization"
+          placeholder={f.fields.companyPlaceholder}
+          maxlength="120"
+        />
+      </label>
+      <label>
+        <span>{f.fields.service}</span>
+        <select name="service" required>
+          <option value="" disabled selected>{f.fields.servicePlaceholder}</option>
+          {serviceOptions.map((option) => <option value={option}>{option}</option>)}
+        </select>
+      </label>
+    </div>
+
+    <label>
+      <span>{f.fields.message}</span>
+      <textarea
+        name="message"
+        rows="5"
+        minlength="20"
+        maxlength="4000"
+        placeholder={f.fields.messagePlaceholder}
+        required></textarea>
+    </label>
+
+    <!-- Honeypot: invisible para personas, atractivo para bots. -->
+    <label class="form-hp" aria-hidden="true" tabindex="-1">
+      <span>{f.fields.website}</span>
+      <input name="website" type="text" tabindex="-1" autocomplete="off" />
+    </label>
+
+    {
+      turnstileKey && (
+        <div class="turnstile-slot">
+          <div
+            class="cf-turnstile"
+            data-sitekey={turnstileKey}
+            data-theme="light"
+            data-size="flexible"
+          />
+        </div>
+      )
+    }
+
+    <input type="hidden" name="lang" value={lang} />
+
+    <button class="btn btn-primary" type="submit">
+      {f.submit} <Icon name="send" />
+    </button>
+
+    <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+
+    <p class="form-privacy-note">
+      {f.privacyPrefix}<a href={privacyHref}>{f.privacyLinkLabel}</a>{f.privacySuffix}
+    </p>
+  </form>
+</div>
+
+{
+  turnstileKey && (
+    <script
+      is:inline
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+      async
+      defer
+    />
+  )
+}
+
+<script>
+  type MailtoConfig = {
+    to?: string;
+    subject?: string;
+    greeting?: string;
+    intro?: string;
+    fields?: Record<string, string>;
+  };
+
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+
+  if (form) {
+    const status = document.getElementById('form-status');
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    const setStatus = (
+      message: string,
+      state: 'pending' | 'success' | 'error' | 'info' | '',
+    ) => {
+      if (!status) return;
+      status.textContent = message;
+      if (state) {
+        status.dataset.state = state;
+      } else {
+        delete status.dataset.state;
+      }
+    };
+
+    const getToken = (): string =>
+      document.querySelector<HTMLInputElement>(
+        'input[name="cf-turnstile-response"]',
+      )?.value ?? '';
+
+    const resetCaptcha = () => {
+      const api = (
+        window as unknown as {
+          turnstile?: { reset: () => void };
+        }
+      ).turnstile;
+      api?.reset();
+    };
+
+    const openMailto = (message: string) => {
+      let cfg: MailtoConfig = {};
+      try {
+        cfg = JSON.parse(form.dataset.mailto ?? '{}') as MailtoConfig;
+      } catch {
+        cfg = {};
+      }
+
+      const data = new FormData(form);
+      const lines = [cfg.greeting ?? '', '', cfg.intro ?? '', ''];
+
+      for (const [key, label] of Object.entries(cfg.fields ?? {})) {
+        const value = String(data.get(key) ?? '').trim();
+        if (value) lines.push(`${label}: ${value}`);
+      }
+
+      const url = `mailto:${cfg.to ?? ''}?subject=${encodeURIComponent(
+        cfg.subject ?? '',
+      )}&body=${encodeURIComponent(lines.join('\n'))}`;
+
+      window.location.href = url;
+      setStatus(message, 'info');
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const data = new FormData(form);
+      const payload = {
+        name: String(data.get('name') ?? '').trim(),
+        email: String(data.get('email') ?? '').trim(),
+        company: String(data.get('company') ?? '').trim(),
+        service: String(data.get('service') ?? '').trim(),
+        message: String(data.get('message') ?? '').trim(),
+        website: String(data.get('website') ?? ''),
+        lang: String(data.get('lang') ?? 'es'),
+      };
+
+      const token = getToken();
+      setStatus(form.dataset.msgSending ?? '', 'pending');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            ...(token ? { 'cf-turnstile-response': token } : {}),
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (res.ok) {
+          form.reset();
+          resetCaptcha();
+          setStatus(form.dataset.msgSuccess ?? '', 'success');
+          return;
+        }
+
+        // 403 (captcha), 404/405 (Function no disponible), 5xx (envío sin
+        // configurar o caído) → fallback a mailto para no perder el contacto.
+        if (
+          res.status === 403 ||
+          res.status === 404 ||
+          res.status === 405 ||
+          res.status >= 500
+        ) {
+          openMailto(form.dataset.msgFallback ?? '');
+          return;
+        }
+
+        setStatus(form.dataset.msgError ?? '', 'error');
+        resetCaptcha();
+      } catch {
+        // Desarrollo local sin Functions o error de red → abrir cliente de correo
+        openMailto(form.dataset.msgFallback ?? '');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  }
+</script>
