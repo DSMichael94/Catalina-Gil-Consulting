@@ -2,7 +2,7 @@
 
 Sitio web bilingüe (ES/EN) para **Catalina Gil**, psicómetra con experiencia en recursos humanos, reclutamiento IT, orientación vocacional y pruebas psicométricas.
 
-> **Proyecto local independiente.** Este directorio es un repositorio Git local solo para la web de Catalina Gil; no tiene remoto ni está vinculado al repositorio de Michael Jamaica, que permanece intacto en GitHub.
+> **Repositorio propio.** Este proyecto vive en `https://github.com/DSMichael94/Catalina-Gil-Consulting` (remoto `origin`, rama `main`) y está completamente separado del repositorio de Michael Jamaica, que permanece intacto en GitHub.
 
 Sigue el mismo enfoque tecnológico que `michaeljamaica.com`: **Astro estático**, CSS propio con tokens, JavaScript vanilla mínimo y despliegue en **Cloudflare Pages** con una Function para el formulario de contacto.
 
@@ -166,7 +166,7 @@ Copia `.env.example` a `.env` para desarrollo o `.dev.vars` para Wrangler y comp
 
 ## Deploy en Cloudflare Pages
 
-1. Cuando quieras publicar, crea un repositorio **nuevo** para Catalina Gil (por ejemplo `catalina-gil-web`) y sube este proyecto local como su contenido inicial. Este proyecto no tiene remoto configurado; no reutilices el repositorio de Michael Jamaica.
+1. Sube el proyecto a su repositorio propio en GitHub: `https://github.com/DSMichael94/Catalina-Gil-Consulting` (remoto `origin`, rama `main`). No uses el repositorio de Michael Jamaica para esta web.
 2. En Cloudflare Pages: **Create a project → Connect to Git**.
 3. Configuración de build:
    - **Framework preset:** Astro (o ninguno)
@@ -229,4 +229,4 @@ El hero muestra **únicamente** `funny_brain.svg` (animación SMIL de un cerebro
 ## Créditos y licencias
 
 - Tipografías: [Fraunces](https://fonts.google.com/specimen/Fraunces) y [Outfit](https://fonts.google.com/specimen/Outfit) (SIL Open Font License 1.1), autoalojadas.
-- El proyecto de reels (Remotion) pertenece al repositorio de Michael Jamaica y fue restaurado a su estado original en GitHub (`main` en `ead9fa5`); este repositorio local contiene únicamente la web de Catalina.
+- El proyecto de reels (Remotion) pertenece al repositorio de Michael Jamaica y fue restaurado a su estado original en GitHub (`main` en `ead9fa5`); el repositorio `Catalina-Gil-Consulting` contiene únicamente la web de Catalina.

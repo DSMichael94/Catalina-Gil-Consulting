@@ -89,7 +89,7 @@ Checklist rápido:
 
 ## 8. Registro de decisiones
 
-- **Jul-dic 2026:** este proyecto es un repositorio Git **local e independiente** que contiene únicamente la web de Catalina Gil, sin remoto configurado. El repositorio de Michael Jamaica (reels con Remotion) se mantiene intacto en GitHub (`main` en `ead9fa5`) y no debe recibir cambios de esta web.
+- **Jul-dic 2026:** este proyecto vive en su propio repositorio de GitHub, `https://github.com/DSMichael94/Catalina-Gil-Consulting` (remoto `origin`, rama `main`), y contiene únicamente la web de Catalina Gil. El repositorio de Michael Jamaica (reels con Remotion) se mantiene intacto en GitHub (`main` en `ead9fa5`) y no debe recibir cambios de esta web.
 - El visual del hero es únicamente la animación `funny_brain.svg` (cerebro con lupa). Se eliminaron la tarjeta con fondo morado, los anillos, los nodos, las líneas, los chips flotantes y el texto "Perfil integral"; la imagen OG también muestra solo la animación junto al copy.
 - Se eligió Astro + CSS propio + Cloudflare Pages para alinearse con el stack de `michaeljamaica.com`; idioma inicial ES/EN con ES como `x-default`.
 - Datos de contacto, dominio, foto y agenda son provisionales hasta que Catalina los confirme.
